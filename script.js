@@ -43,7 +43,10 @@
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
 		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
-		{ name: 'Piston One', spawn: [60, 450], startPressure: 24, dual: true, solids: [[0, 510, 960, 30], [180, 402, 125, 18], [650, 337, 150, 18], [812, 250, 148, 18]], platforms: [{ type: 'piston', x: 340, y: 430, w: 105, h: 16, baseX: 340, baseY: 430, travelX: 180, threshold: 48, speed: 170, reservoir: 0 }] }
+		{ name: 'Piston One', spawn: [60, 450], startPressure: 24, dual: true, solids: [[0, 510, 960, 30], [180, 402, 125, 18], [650, 337, 150, 18], [812, 250, 148, 18]], platforms: [{ type: 'piston', x: 340, y: 430, w: 105, h: 16, baseX: 340, baseY: 430, travelX: 180, threshold: 48, speed: 170, reservoir: 0 }] },
+		{ name: 'Switchyard', spawn: [65, 450], startPressure: 34, solids: [[0, 510, 960, 30], [178, 412, 145, 18], [650, 332, 142, 18]], platforms: [{ type: 'buoyant', x: 355, y: 442, w: 125, h: 16, baseY: 442, travel: 155, speed: 95 }], switchPuzzle: true },
+		{ name: 'Twin Reservoir', spawn: [65, 450], startPressure: 42, dual: true, solids: [[0, 510, 960, 30], [170, 415, 130, 18], [455, 364, 125, 18], [700, 300, 112, 18]], platforms: [{ type: 'buoyant', x: 330, y: 435, w: 116, h: 16, baseY: 435, travel: 160, speed: 100 }] },
+		{ name: 'Switchback', spawn: [60, 450], startPressure: 46, solids: [[0, 510, 960, 30], [180, 400, 140, 18], [440, 340, 140, 18], [720, 270, 180, 18]], platforms: [{ type: 'piston', x: 360, y: 390, w: 100, h: 16, baseX: 360, baseY: 390, travelX: 110, threshold: 50, speed: 145 }] }
 	];
 	function loadLevel(index) {
 		const level = gameState.levels[index];
