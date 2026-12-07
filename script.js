@@ -161,6 +161,11 @@
 			}
 		}
 		player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+		const crushed = gameState.platforms.some((platform) => player.x < platform.x + platform.w && player.x + player.w > platform.x && player.y < platform.y + platform.h && player.y + player.h > platform.y);
+		if (crushed || player.y > canvas.height + 40) {
+			const spawn = gameState.levels[gameState.levelIndex].spawn;
+			player.x = spawn[0]; player.y = spawn[1]; player.vx = 0; player.vy = 0; player.rideId = null;
+		}
 		const goal = gameState.goal;
 		if (player.x < goal.x + goal.w && player.x + player.w > goal.x && player.y < goal.y + goal.h && player.y + player.h > goal.y) gameState.won = true;
 	}
