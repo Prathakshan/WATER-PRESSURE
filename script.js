@@ -37,6 +37,7 @@
 	gameState.switches = [];
 	gameState.gates = [];
 	gameState.hazards = [];
+	gameState.particles = [];
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
 		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
@@ -133,6 +134,11 @@
 						if (hazard.phase > hazard.period * 0.6 && player.x < hazard.x + hazard.w && player.x + player.w > hazard.x && player.y < hazard.y + hazard.h && player.y + player.h > hazard.y) {
 							player.x = 60; player.y = 450; player.vx = 0; player.vy = -260;
 						}
+						if (gameState.pumpMode === 'PUMPING' && Math.floor(gameState.elapsed * 5) !== Math.floor((gameState.elapsed - dt) * 5)) {
+							gameState.particles.push({ x: 470 + Math.random() * 35, y: 430, life: 0.8, size: 2 + Math.random() * 2 });
+						}
+						gameState.particles.forEach((particle) => { particle.life -= dt; particle.y -= 38 * dt; });
+						gameState.particles = gameState.particles.filter((particle) => particle.life > 0).slice(-80);
 					}
 					if (gameState.pressure > 85 && gameState.elapsed % 2 < dt) { player.x = 60; player.y = 450; player.vx = 0; player.vy = -180; }
 				}
@@ -232,6 +238,12 @@
 			context.fillStyle = hazard.phase > hazard.period * 0.6 ? '#ef756c' : '#9a6241';
 			context.fillRect(hazard.x, hazard.y, hazard.w, hazard.h);
 		}
+		context.fillStyle = 'rgba(116, 225, 225, 0.7)';
+		for (const particle of gameState.particles) {
+			context.globalAlpha = particle.life;
+			context.beginPath(); context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); context.fill();
+		}
+		context.globalAlpha = 1;
 		context.strokeStyle = '#62dfd2';
 		context.strokeRect(gameState.goal.x, gameState.goal.y, gameState.goal.w, gameState.goal.h);
 		context.fillStyle = '#d58c50';
