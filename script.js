@@ -38,6 +38,8 @@
 	gameState.gates = [];
 	gameState.hazards = [];
 	gameState.particles = [];
+	gameState.muted = false;
+	gameState.audioContext = null;
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
 		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
@@ -71,6 +73,7 @@
 			gameState.pressure = 30;
 			gameState.won = false;
 		}
+		if (key === 'm') gameState.muted = !gameState.muted;
 		if ((key === 'f' || key === 'enter') && gameState.levels[gameState.levelIndex].dual && Math.hypot(gameState.player.x - 480, gameState.player.y - 300) < 110) {
 			gameState.activeRoute = 1 - gameState.activeRoute;
 			gameState.pressure = gameState.activeRoute === 0 ? gameState.pressure : 100 - gameState.pressure;
@@ -87,6 +90,17 @@
 		const pumping = gameState.keys.has('e');
 		const venting = gameState.keys.has('q');
 		gameState.pumpMode = pumping ? 'PUMPING' : venting ? 'VENTING' : 'HOLD';
+		if (gameState.pumpMode !== 'HOLD' && !gameState.muted && Math.floor(gameState.elapsed * 2) !== Math.floor((gameState.elapsed - dt) * 2)) {
+			try {
+				gameState.audioContext ||= new AudioContext();
+				const oscillator = gameState.audioContext.createOscillator();
+				const gain = gameState.audioContext.createGain();
+				oscillator.frequency.value = pumping ? 110 : 180;
+				gain.gain.value = 0.025;
+				oscillator.connect(gain); gain.connect(gameState.audioContext.destination);
+				oscillator.start(); oscillator.stop(gameState.audioContext.currentTime + 0.07);
+			} catch { /* Audio remains optional. */ }
+		}
 		gameState.pressure = Math.max(0, Math.min(100, gameState.pressure + (pumping ? 24 : 0) * dt - (venting ? 30 : 0) * dt));
 		for (const platform of gameState.platforms) {
 			const previousX = platform.x;
