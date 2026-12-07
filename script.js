@@ -29,6 +29,13 @@
 	window.addEventListener('keydown', (event) => {
 		const key = event.key.toLowerCase();
 		if (['arrowleft', 'arrowright', 'arrowup', ' '].includes(key)) event.preventDefault();
+		if (key === 'r') {
+			gameState.player.x = 60;
+			gameState.player.y = 450;
+			gameState.player.vx = 0;
+			gameState.player.vy = 0;
+			gameState.pressure = 30;
+		}
 		if (!gameState.keys.has(key) && [' ', 'w', 'arrowup'].includes(key)) gameState.jumpQueued = true;
 		gameState.keys.add(key);
 	});
@@ -78,9 +85,23 @@
 	function render() {
 		context.fillStyle = '#0a202b';
 		context.fillRect(0, 0, canvas.width, canvas.height);
+		context.fillStyle = '#071923';
+		context.fillRect(0, 0, canvas.width, 72);
 		context.fillStyle = '#62dfd2';
 		context.font = '12px monospace';
-		context.fillText('G0405 / WATER PRESSURE', 28, 36);
+		context.fillText('G0405 / WATER PRESSURE', 24, 25);
+		context.fillStyle = '#e6f4f4';
+		context.font = '16px monospace';
+		context.fillText(`${Math.round(gameState.pressure)} PSI`, 24, 53);
+		context.fillStyle = '#183843';
+		context.fillRect(125, 39, 220, 10);
+		context.fillStyle = gameState.pressure > 80 ? '#f07870' : '#62dfd2';
+		context.fillRect(125, 39, 220 * gameState.pressure / 100, 10);
+		context.fillStyle = '#a8bdc4';
+		context.font = '11px monospace';
+		context.fillText(gameState.pumpMode, 390, 46);
+		context.fillText('LEVEL 01', 720, 30);
+		context.fillText('[R] RESET', 820, 30);
 		context.fillStyle = '#203b46';
 		for (const solid of gameState.solids) context.fillRect(solid.x, solid.y, solid.w, solid.h);
 		context.fillStyle = '#d58c50';
