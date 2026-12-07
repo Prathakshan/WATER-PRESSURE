@@ -91,6 +91,16 @@
 	});
 	window.addEventListener('keyup', (event) => gameState.keys.delete(event.key.toLowerCase()));
 	window.addEventListener('blur', () => gameState.keys.clear());
+	document.querySelectorAll('[data-key]').forEach((button) => {
+		const key = button.dataset.key;
+		button.addEventListener('pointerdown', (event) => {
+			event.preventDefault();
+			gameState.keys.add(key);
+			if (key === ' ') gameState.jumpQueued = true;
+			if (key === 'r') loadLevel(gameState.levelIndex);
+		});
+		for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, () => gameState.keys.delete(key));
+	});
 
 	function update(dt) {
 		gameState.dt = dt;
