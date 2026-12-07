@@ -15,6 +15,8 @@
 		lastFrame: 0,
 		keys: new Set(),
 		jumpQueued: false,
+		pressure: 30,
+		pumpMode: 'HOLD',
 		solids: [
 			{ x: 0, y: 510, w: 960, h: 30 },
 			{ x: 190, y: 410, w: 170, h: 16 },
@@ -36,6 +38,10 @@
 	function update(dt) {
 		gameState.dt = dt;
 		gameState.elapsed += dt;
+		const pumping = gameState.keys.has('e');
+		const venting = gameState.keys.has('q');
+		gameState.pumpMode = pumping ? 'PUMPING' : venting ? 'VENTING' : 'HOLD';
+		gameState.pressure = Math.max(0, Math.min(100, gameState.pressure + (pumping ? 24 : 0) * dt - (venting ? 30 : 0) * dt));
 		const player = gameState.player;
 		const horizontal = Number(gameState.keys.has('d') || gameState.keys.has('arrowright')) - Number(gameState.keys.has('a') || gameState.keys.has('arrowleft'));
 		player.vx = horizontal * 220;
