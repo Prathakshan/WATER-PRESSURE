@@ -238,6 +238,11 @@
 		for (const platform of gameState.platforms) {
 			context.fillStyle = platform.type === 'piston' ? '#b3763b' : '#1c6b75';
 			context.fillRect(platform.x, platform.y, platform.w, platform.h);
+			context.fillStyle = platform.type === 'piston' ? '#f3bb6a' : '#62dfd2';
+			context.fillRect(platform.x + 5, platform.y + 2, platform.w - 10, 2);
+			for (let rivet = platform.x + 10; rivet < platform.x + platform.w - 5; rivet += 20) {
+				context.beginPath(); context.arc(rivet, platform.y + 9, 1.5, 0, Math.PI * 2); context.fill();
+			}
 		}
 		context.fillStyle = '#9b704b';
 		for (const crate of gameState.crates) context.fillRect(crate.x, crate.y, crate.w, crate.h);
@@ -264,6 +269,11 @@
 		context.fillRect(gameState.player.x, gameState.player.y, gameState.player.w, gameState.player.h);
 		context.fillStyle = '#c7e6df';
 		context.fillRect(gameState.player.x + 2, gameState.player.y, gameState.player.w - 4, 17);
+		context.fillStyle = '#244550';
+		context.fillRect(gameState.player.x + 14, gameState.player.y + 7, 5, 4);
+		context.fillStyle = '#f2c487';
+		context.fillRect(gameState.player.x + 3, gameState.player.y + gameState.player.h - 5, 7, 5);
+		context.fillRect(gameState.player.x + 15, gameState.player.y + gameState.player.h - 5, 7, 5);
 		if (gameState.won) {
 			context.fillStyle = 'rgba(3, 14, 20, 0.8)';
 			context.fillRect(0, 72, canvas.width, canvas.height - 72);
