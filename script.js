@@ -32,6 +32,7 @@
 		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false, rideId: null }
 	};
 	gameState.levelIndex = 0;
+	gameState.crates = [];
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
 		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
@@ -42,6 +43,7 @@
 		gameState.levelIndex = index;
 		gameState.solids = level.solids.map(([x, y, w, h]) => ({ x, y, w, h }));
 		gameState.platforms = level.platforms.map((platform) => ({ ...platform, dx: 0, dy: 0 }));
+		gameState.crates = index === 1 ? [{ x: 245, y: 360, w: 28, h: 28, vy: 0 }] : [];
 		gameState.goal = { x: 875, y: 145, w: 48, h: 48 };
 		gameState.player.x = level.spawn[0];
 		gameState.player.y = level.spawn[1];
@@ -100,7 +102,22 @@
 		gameState.jumpQueued = false;
 		player.vy = Math.min(player.vy + 980 * dt, 620);
 
+		for (const crate of gameState.crates) {
+			crate.vy = Math.min(crate.vy + 900 * dt, 580);
+			crate.y += crate.vy * dt;
+			for (const solid of gameState.solids) {
+				if (crate.x < solid.x + solid.w && crate.x + crate.w > solid.x && crate.y < solid.y + solid.h && crate.y + crate.h > solid.y) {
+					crate.y = solid.y - crate.h;
+					crate.vy = 0;
+				}
+			}
+			if (Math.abs(crate.y + crate.h - 456) < 3) gameState.platforms[0].y += 8;
+		}
+
 		player.x += player.vx * dt;
+		for (const crate of gameState.crates) {
+			if (player.x < crate.x + crate.w && player.x + player.w > crate.x && player.y < crate.y + crate.h && player.y + player.h > crate.y) crate.x += player.vx * dt;
+		}
 		for (const solid of [...gameState.solids, ...gameState.platforms]) {
 			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
 				player.x = horizontal > 0 ? solid.x - player.w : solid.x + solid.w;
@@ -167,6 +184,8 @@
 			context.fillStyle = platform.type === 'piston' ? '#b3763b' : '#1c6b75';
 			context.fillRect(platform.x, platform.y, platform.w, platform.h);
 		}
+		context.fillStyle = '#9b704b';
+		for (const crate of gameState.crates) context.fillRect(crate.x, crate.y, crate.w, crate.h);
 		context.strokeStyle = '#62dfd2';
 		context.strokeRect(gameState.goal.x, gameState.goal.y, gameState.goal.w, gameState.goal.h);
 		context.fillStyle = '#d58c50';
