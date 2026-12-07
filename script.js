@@ -46,7 +46,10 @@
 		{ name: 'Piston One', spawn: [60, 450], startPressure: 24, dual: true, solids: [[0, 510, 960, 30], [180, 402, 125, 18], [650, 337, 150, 18], [812, 250, 148, 18]], platforms: [{ type: 'piston', x: 340, y: 430, w: 105, h: 16, baseX: 340, baseY: 430, travelX: 180, threshold: 48, speed: 170, reservoir: 0 }] },
 		{ name: 'Switchyard', spawn: [65, 450], startPressure: 34, solids: [[0, 510, 960, 30], [178, 412, 145, 18], [650, 332, 142, 18]], platforms: [{ type: 'buoyant', x: 355, y: 442, w: 125, h: 16, baseY: 442, travel: 155, speed: 95 }], switchPuzzle: true },
 		{ name: 'Twin Reservoir', spawn: [65, 450], startPressure: 42, dual: true, solids: [[0, 510, 960, 30], [170, 415, 130, 18], [455, 364, 125, 18], [700, 300, 112, 18]], platforms: [{ type: 'buoyant', x: 330, y: 435, w: 116, h: 16, baseY: 435, travel: 160, speed: 100 }] },
-		{ name: 'Switchback', spawn: [60, 450], startPressure: 46, solids: [[0, 510, 960, 30], [180, 400, 140, 18], [440, 340, 140, 18], [720, 270, 180, 18]], platforms: [{ type: 'piston', x: 360, y: 390, w: 100, h: 16, baseX: 360, baseY: 390, travelX: 110, threshold: 50, speed: 145 }] }
+		{ name: 'Switchback', spawn: [60, 450], startPressure: 46, solids: [[0, 510, 960, 30], [180, 400, 140, 18], [440, 340, 140, 18], [720, 270, 180, 18]], platforms: [{ type: 'piston', x: 360, y: 390, w: 100, h: 16, baseX: 360, baseY: 390, travelX: 110, threshold: 50, speed: 145 }] },
+		{ name: 'Jet Gallery', spawn: [60, 450], startPressure: 48, hazards: [{ x: 430, y: 320, w: 20, h: 60, period: 3.2, phase: 0 }], solids: [[0, 510, 960, 30], [170, 410, 128, 18], [685, 308, 120, 18]], platforms: [{ type: 'buoyant', x: 312, y: 443, w: 108, h: 16, baseY: 443, travel: 135, speed: 95 }] },
+		{ name: 'Safe Window', spawn: [60, 450], startPressure: 26, threshold: [54, 64], solids: [[0, 510, 960, 30], [180, 414, 135, 18], [802, 239, 158, 18]], platforms: [{ type: 'piston', x: 598, y: 358, w: 106, h: 16, baseX: 598, baseY: 358, travelX: 125, threshold: 56, speed: 170 }] },
+		{ name: 'Manifold', spawn: [60, 450], startPressure: 38, dual: true, hazards: [{ x: 420, y: 300, w: 18, h: 50, period: 3.7, phase: 1 }], solids: [[0, 510, 960, 30], [156, 420, 132, 18], [677, 301, 120, 18]], platforms: [{ type: 'buoyant', x: 290, y: 440, w: 108, h: 16, baseY: 440, travel: 155, speed: 95 }] }
 	];
 	function loadLevel(index) {
 		const level = gameState.levels[index];
@@ -56,7 +59,7 @@
 		gameState.crates = index === 1 ? [{ x: 245, y: 360, w: 28, h: 28, vy: 0 }] : [];
 		gameState.switches = index === 1 ? [{ x: 690, y: 315, w: 38, h: 18, active: false }] : [];
 		gameState.gates = index === 1 ? [{ x: 780, y: 250, w: 16, h: 65, open: false }] : index === 2 ? [{ x: 760, y: 180, w: 18, h: 70, min: 40, max: 65, open: false }] : [];
-		gameState.hazards = index === 2 ? [{ x: 610, y: 285, w: 20, h: 55, period: 3, phase: 0 }] : [];
+		gameState.hazards = (level.hazards || (index === 2 ? [{ x: 610, y: 285, w: 20, h: 55, period: 3, phase: 0 }] : [])).map((hazard) => ({ ...hazard }));
 		gameState.goal = { x: 875, y: 145, w: 48, h: 48 };
 		gameState.player.x = level.spawn[0];
 		gameState.player.y = level.spawn[1];
