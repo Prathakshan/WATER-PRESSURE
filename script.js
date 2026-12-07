@@ -13,16 +13,60 @@
 		dt: FIXED_DT,
 		accumulator: 0,
 		lastFrame: 0,
-		keys: new Set()
+		keys: new Set(),
+		jumpQueued: false,
+		solids: [
+			{ x: 0, y: 510, w: 960, h: 30 },
+			{ x: 190, y: 410, w: 170, h: 16 },
+			{ x: 560, y: 340, w: 160, h: 16 },
+			{ x: 790, y: 250, w: 170, h: 16 }
+		],
+		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false }
 	};
 
-	window.addEventListener('keydown', (event) => gameState.keys.add(event.key.toLowerCase()));
+	window.addEventListener('keydown', (event) => {
+		const key = event.key.toLowerCase();
+		if (['arrowleft', 'arrowright', 'arrowup', ' '].includes(key)) event.preventDefault();
+		if (!gameState.keys.has(key) && [' ', 'w', 'arrowup'].includes(key)) gameState.jumpQueued = true;
+		gameState.keys.add(key);
+	});
 	window.addEventListener('keyup', (event) => gameState.keys.delete(event.key.toLowerCase()));
 	window.addEventListener('blur', () => gameState.keys.clear());
 
 	function update(dt) {
 		gameState.dt = dt;
 		gameState.elapsed += dt;
+		const player = gameState.player;
+		const horizontal = Number(gameState.keys.has('d') || gameState.keys.has('arrowright')) - Number(gameState.keys.has('a') || gameState.keys.has('arrowleft'));
+		player.vx = horizontal * 220;
+		if (gameState.jumpQueued && player.grounded) {
+			player.vy = -420;
+			player.grounded = false;
+		}
+		gameState.jumpQueued = false;
+		player.vy = Math.min(player.vy + 980 * dt, 620);
+
+		player.x += player.vx * dt;
+		for (const solid of gameState.solids) {
+			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
+				player.x = horizontal > 0 ? solid.x - player.w : solid.x + solid.w;
+				player.vx = 0;
+			}
+		}
+		player.y += player.vy * dt;
+		player.grounded = false;
+		for (const solid of gameState.solids) {
+			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
+				if (player.vy > 0) {
+					player.y = solid.y - player.h;
+					player.grounded = true;
+				} else {
+					player.y = solid.y + solid.h;
+				}
+				player.vy = 0;
+			}
+		}
+		player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
 	}
 
 	function render() {
@@ -32,7 +76,11 @@
 		context.font = '12px monospace';
 		context.fillText('G0405 / WATER PRESSURE', 28, 36);
 		context.fillStyle = '#203b46';
-		context.fillRect(0, canvas.height - 30, canvas.width, 30);
+		for (const solid of gameState.solids) context.fillRect(solid.x, solid.y, solid.w, solid.h);
+		context.fillStyle = '#d58c50';
+		context.fillRect(gameState.player.x, gameState.player.y, gameState.player.w, gameState.player.h);
+		context.fillStyle = '#c7e6df';
+		context.fillRect(gameState.player.x + 2, gameState.player.y, gameState.player.w - 4, 17);
 		status.textContent = gameState.running ? 'SYSTEM ONLINE' : 'SYSTEM HOLD';
 	}
 
