@@ -1,23 +1,55 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#07151f">
-	<title>Water Pressure</title>
-	<link rel="stylesheet" href="style.css">
-	<script src="script.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a27">
+  <meta name="description" content="Water Pressure — a tactile hydraulic puzzle platformer about balancing pressure, valves, and buoyancy.">
+  <title>Water Pressure — Hydraulic Puzzle Platformer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-	<main class="game-shell">
-		<header><span>DEEPWELL / FACILITY 04</span><span id="status">SYSTEM INITIALIZING</span></header>
-		<canvas id="game" width="960" height="540" aria-label="Water Pressure game canvas"></canvas>
-		<nav class="touch-controls" aria-label="Touch controls">
-			<button data-key="a">LEFT</button><button data-key="d">RIGHT</button>
-			<button data-key=" ">JUMP</button><button data-key="e">+ PSI</button>
-			<button data-key="q">- PSI</button><button data-key="r">RESET</button>
-		</nav>
-	</main>
+  <main class="shell">
+    <header class="topline">
+      <a class="brand" href="#" aria-label="Water Pressure home"><span class="brand-mark">W<span>•</span></span><span>DEEPWELL<span class="brand-sub">HYDRAULIC SYSTEMS</span></span></a>
+      <div class="top-meta"><span class="live-dot"></span><span>FACILITY 04</span><span class="meta-divider"></span><span>SHIFT 01 / OPERATOR</span></div>
+      <button class="icon-button" id="soundButton" aria-label="Toggle sound" title="Sound (M)">♫ <span id="soundLabel">ON</span></button>
+    </header>
+
+    <section class="game-heading" aria-labelledby="gameTitle">
+      <div><p class="eyebrow">A HYDRAULIC PUZZLE PLATFORMER</p><h1 id="gameTitle">Water <span>Pressure</span></h1></div>
+      <div class="run-stats"><span class="status-pill"><i></i><span id="statusText">SYSTEM ONLINE</span></span><span class="run-time" id="runTime">00:00</span></div>
+    </section>
+
+    <section class="game-frame" aria-label="Game area">
+      <div class="canvas-wrap">
+        <canvas id="game" width="960" height="540" aria-label="Water Pressure game canvas"></canvas>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="modal-backdrop hidden" id="modalBackdrop">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close" id="modalClose" aria-label="Close dialog">×</button>
+            <p class="eyebrow" id="modalEyebrow">OPERATOR CONSOLE</p>
+            <h2 id="modalTitle">Paused</h2>
+            <div class="modal-content" id="modalContent"></div>
+            <div class="modal-actions" id="modalActions"></div>
+          </section>
+        </div>
+      </div>
+      <div class="touch-bar" aria-label="Touch controls">
+        <div class="touch-group"><button class="touch-btn" data-hold="left" aria-label="Move left">←</button><button class="touch-btn" data-hold="right" aria-label="Move right">→</button><button class="touch-btn jump-touch" data-action="jump" aria-label="Jump">JUMP</button></div>
+        <div class="touch-group"><button class="touch-btn pump-touch" data-hold="pump" aria-label="Pump pressure">＋ PSI</button><button class="touch-btn vent-touch" data-hold="vent" aria-label="Vent pressure">− PSI</button><button class="touch-btn" data-action="interact" aria-label="Interact">USE</button><button class="touch-btn" data-action="reset" aria-label="Reset level">RESET</button></div>
+      </div>
+    </section>
+
+    <section class="info-row">
+      <div class="legend"><span><i class="legend-dot cyan"></i>BUOYANCY</span><span><i class="legend-dot amber"></i>HYDRAULICS</span><span><i class="legend-dot red"></i>HAZARD</span></div>
+      <div class="quick-help"><kbd>A</kbd><kbd>D</kbd> MOVE <kbd>SPACE</kbd> JUMP <kbd>E</kbd><kbd>Q</kbd> PSI <button id="helpButton">CONTROLS <span>↗</span></button></div>
+    </section>
+    <footer><span>© DEEPWELL INDUSTRIES <span class="footer-dot">/</span> WATER SYSTEMS DIVISION</span><span>BUILT FOR THE DEEP <span class="footer-dot">·</span> <span id="levelFooter">LEVEL 01 / 10</span></span></footer>
+  </main>
 </body>
 </html>
