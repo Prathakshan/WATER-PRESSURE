@@ -35,6 +35,7 @@
 	gameState.crates = [];
 	gameState.switches = [];
 	gameState.gates = [];
+	gameState.hazards = [];
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
 		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
@@ -48,6 +49,7 @@
 		gameState.crates = index === 1 ? [{ x: 245, y: 360, w: 28, h: 28, vy: 0 }] : [];
 		gameState.switches = index === 1 ? [{ x: 690, y: 315, w: 38, h: 18, active: false }] : [];
 		gameState.gates = index === 1 ? [{ x: 780, y: 250, w: 16, h: 65, open: false }] : index === 2 ? [{ x: 760, y: 180, w: 18, h: 70, min: 40, max: 65, open: false }] : [];
+		gameState.hazards = index === 2 ? [{ x: 610, y: 285, w: 20, h: 55, period: 3, phase: 0 }] : [];
 		gameState.goal = { x: 875, y: 145, w: 48, h: 48 };
 		gameState.player.x = level.spawn[0];
 		gameState.player.y = level.spawn[1];
@@ -120,6 +122,13 @@
 						const pressureOpen = gate.min !== undefined && gameState.pressure >= gate.min && gameState.pressure <= gate.max;
 						gate.open = button.active || pressureOpen;
 					}
+					for (const hazard of gameState.hazards) {
+						hazard.phase = (hazard.phase + dt) % hazard.period;
+						if (hazard.phase > hazard.period * 0.6 && player.x < hazard.x + hazard.w && player.x + player.w > hazard.x && player.y < hazard.y + hazard.h && player.y + player.h > hazard.y) {
+							player.x = 60; player.y = 450; player.vx = 0; player.vy = -260;
+						}
+					}
+					if (gameState.pressure > 85 && gameState.elapsed % 2 < dt) { player.x = 60; player.y = 450; player.vx = 0; player.vy = -180; }
 				}
 			}
 			if (Math.abs(crate.y + crate.h - 456) < 3) gameState.platforms[0].y += 8;
@@ -203,6 +212,10 @@
 		}
 		for (const gate of gameState.gates) {
 			if (!gate.open) { context.fillStyle = '#647b82'; context.fillRect(gate.x, gate.y, gate.w, gate.h); }
+		}
+		for (const hazard of gameState.hazards) {
+			context.fillStyle = hazard.phase > hazard.period * 0.6 ? '#ef756c' : '#9a6241';
+			context.fillRect(hazard.x, hazard.y, hazard.w, hazard.h);
 		}
 		context.strokeStyle = '#62dfd2';
 		context.strokeRect(gameState.goal.x, gameState.goal.y, gameState.goal.w, gameState.goal.h);
