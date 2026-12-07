@@ -23,7 +23,10 @@
 			{ x: 560, y: 340, w: 160, h: 16 },
 			{ x: 790, y: 250, w: 170, h: 16 }
 		],
-		platforms: [{ x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90, dx: 0, dy: 0 }],
+		platforms: [
+			{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90, dx: 0, dy: 0 },
+			{ type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150, dx: 0, dy: 0 }
+		],
 		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false }
 	};
 
@@ -51,10 +54,16 @@
 		gameState.pumpMode = pumping ? 'PUMPING' : venting ? 'VENTING' : 'HOLD';
 		gameState.pressure = Math.max(0, Math.min(100, gameState.pressure + (pumping ? 24 : 0) * dt - (venting ? 30 : 0) * dt));
 		for (const platform of gameState.platforms) {
+			const previousX = platform.x;
 			const previousY = platform.y;
-			const targetY = platform.baseY - gameState.pressure / 100 * platform.travel;
-			platform.y += Math.max(-platform.speed * dt, Math.min(platform.speed * dt, targetY - platform.y));
-			platform.dx = 0;
+			if (platform.type === 'buoyant') {
+				const targetY = platform.baseY - gameState.pressure / 100 * platform.travel;
+				platform.y += Math.max(-platform.speed * dt, Math.min(platform.speed * dt, targetY - platform.y));
+			} else {
+				const targetX = platform.baseX + (gameState.pressure >= platform.threshold ? platform.travelX : 0);
+				platform.x += Math.max(-platform.speed * dt, Math.min(platform.speed * dt, targetX - platform.x));
+			}
+			platform.dx = platform.x - previousX;
 			platform.dy = platform.y - previousY;
 		}
 		const player = gameState.player;
@@ -112,8 +121,10 @@
 		context.fillText('[R] RESET', 820, 30);
 		context.fillStyle = '#203b46';
 		for (const solid of gameState.solids) context.fillRect(solid.x, solid.y, solid.w, solid.h);
-		context.fillStyle = '#1c6b75';
-		for (const platform of gameState.platforms) context.fillRect(platform.x, platform.y, platform.w, platform.h);
+		for (const platform of gameState.platforms) {
+			context.fillStyle = platform.type === 'piston' ? '#b3763b' : '#1c6b75';
+			context.fillRect(platform.x, platform.y, platform.w, platform.h);
+		}
 		context.fillStyle = '#d58c50';
 		context.fillRect(gameState.player.x, gameState.player.y, gameState.player.w, gameState.player.h);
 		context.fillStyle = '#c7e6df';
