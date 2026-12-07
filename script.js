@@ -23,6 +23,7 @@
 			{ x: 560, y: 340, w: 160, h: 16 },
 			{ x: 790, y: 250, w: 170, h: 16 }
 		],
+		platforms: [{ x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90, dx: 0, dy: 0 }],
 		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false }
 	};
 
@@ -49,6 +50,13 @@
 		const venting = gameState.keys.has('q');
 		gameState.pumpMode = pumping ? 'PUMPING' : venting ? 'VENTING' : 'HOLD';
 		gameState.pressure = Math.max(0, Math.min(100, gameState.pressure + (pumping ? 24 : 0) * dt - (venting ? 30 : 0) * dt));
+		for (const platform of gameState.platforms) {
+			const previousY = platform.y;
+			const targetY = platform.baseY - gameState.pressure / 100 * platform.travel;
+			platform.y += Math.max(-platform.speed * dt, Math.min(platform.speed * dt, targetY - platform.y));
+			platform.dx = 0;
+			platform.dy = platform.y - previousY;
+		}
 		const player = gameState.player;
 		const horizontal = Number(gameState.keys.has('d') || gameState.keys.has('arrowright')) - Number(gameState.keys.has('a') || gameState.keys.has('arrowleft'));
 		player.vx = horizontal * 220;
@@ -60,7 +68,7 @@
 		player.vy = Math.min(player.vy + 980 * dt, 620);
 
 		player.x += player.vx * dt;
-		for (const solid of gameState.solids) {
+		for (const solid of [...gameState.solids, ...gameState.platforms]) {
 			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
 				player.x = horizontal > 0 ? solid.x - player.w : solid.x + solid.w;
 				player.vx = 0;
@@ -68,7 +76,7 @@
 		}
 		player.y += player.vy * dt;
 		player.grounded = false;
-		for (const solid of gameState.solids) {
+		for (const solid of [...gameState.solids, ...gameState.platforms]) {
 			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
 				if (player.vy > 0) {
 					player.y = solid.y - player.h;
@@ -104,6 +112,8 @@
 		context.fillText('[R] RESET', 820, 30);
 		context.fillStyle = '#203b46';
 		for (const solid of gameState.solids) context.fillRect(solid.x, solid.y, solid.w, solid.h);
+		context.fillStyle = '#1c6b75';
+		for (const platform of gameState.platforms) context.fillRect(platform.x, platform.y, platform.w, platform.h);
 		context.fillStyle = '#d58c50';
 		context.fillRect(gameState.player.x, gameState.player.y, gameState.player.w, gameState.player.h);
 		context.fillStyle = '#c7e6df';
