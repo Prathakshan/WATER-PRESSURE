@@ -68,6 +68,7 @@
 		gameState.pressure = level.startPressure;
 		gameState.activeRoute = 0;
 		gameState.won = false;
+		gameState.checkpoint = { x: level.spawn[0], y: level.spawn[1], pressure: level.startPressure };
 	}
 	loadLevel(0);
 
@@ -82,6 +83,10 @@
 			gameState.won = false;
 		}
 		if (key === 'm') gameState.muted = !gameState.muted;
+		if (key === 'z' && gameState.checkpoint) {
+			gameState.player.x = gameState.checkpoint.x; gameState.player.y = gameState.checkpoint.y;
+			gameState.player.vx = 0; gameState.player.vy = 0; gameState.pressure = gameState.checkpoint.pressure;
+		}
 		if (key === 'p' || key === 'escape') gameState.paused = !gameState.paused;
 		if (key === 'l') loadLevel((gameState.levelIndex + 1) % gameState.levels.length);
 		if ((key === 'f' || key === 'enter') && gameState.levels[gameState.levelIndex].dual && Math.hypot(gameState.player.x - 480, gameState.player.y - 300) < 110) {
