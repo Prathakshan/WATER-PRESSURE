@@ -70,6 +70,10 @@
 			gameState.pressure = 30;
 			gameState.won = false;
 		}
+		if ((key === 'f' || key === 'enter') && gameState.levels[gameState.levelIndex].dual && Math.hypot(gameState.player.x - 480, gameState.player.y - 300) < 110) {
+			gameState.activeRoute = 1 - gameState.activeRoute;
+			gameState.pressure = gameState.activeRoute === 0 ? gameState.pressure : 100 - gameState.pressure;
+		}
 		if (!gameState.keys.has(key) && [' ', 'w', 'arrowup'].includes(key)) gameState.jumpQueued = true;
 		gameState.keys.add(key);
 	});
@@ -208,6 +212,7 @@
 		}
 		context.fillText('LEVEL 01', 720, 30);
 		context.fillText('[R] RESET', 820, 30);
+		if (gameState.levels[gameState.levelIndex].dual) context.fillText('[F] VALVE', 720, 52);
 		context.fillStyle = '#203b46';
 		for (const solid of gameState.solids) context.fillRect(solid.x, solid.y, solid.w, solid.h);
 		for (const platform of gameState.platforms) {
