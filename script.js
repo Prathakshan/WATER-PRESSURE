@@ -279,8 +279,11 @@
 			if (!gate.open) { context.fillStyle = '#647b82'; context.fillRect(gate.x, gate.y, gate.w, gate.h); }
 		}
 		for (const hazard of gameState.hazards) {
-			context.fillStyle = hazard.phase > hazard.period * 0.6 ? '#ef756c' : '#9a6241';
+			const active = hazard.phase > hazard.period * 0.6;
+			const warning = hazard.phase > hazard.period * 0.45 && !active;
+			context.fillStyle = active ? '#ef756c' : warning ? '#f3bb6a' : '#9a6241';
 			context.fillRect(hazard.x, hazard.y, hazard.w, hazard.h);
+			if (warning) { context.fillStyle = '#ffd086'; context.fillRect(hazard.x - 3, hazard.y - 7, hazard.w + 6, 3); }
 		}
 		context.fillStyle = 'rgba(116, 225, 225, 0.7)';
 		for (const particle of gameState.particles) {
