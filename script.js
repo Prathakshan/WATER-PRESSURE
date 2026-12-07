@@ -81,6 +81,7 @@
 			gameState.won = false;
 		}
 		if (key === 'm') gameState.muted = !gameState.muted;
+		if (key === 'l') loadLevel((gameState.levelIndex + 1) % gameState.levels.length);
 		if ((key === 'f' || key === 'enter') && gameState.levels[gameState.levelIndex].dual && Math.hypot(gameState.player.x - 480, gameState.player.y - 300) < 110) {
 			gameState.activeRoute = 1 - gameState.activeRoute;
 			gameState.pressure = gameState.activeRoute === 0 ? gameState.pressure : 100 - gameState.pressure;
@@ -200,7 +201,14 @@
 			player.x = spawn[0]; player.y = spawn[1]; player.vx = 0; player.vy = 0; player.rideId = null;
 		}
 		const goal = gameState.goal;
-		if (player.x < goal.x + goal.w && player.x + player.w > goal.x && player.y < goal.y + goal.h && player.y + player.h > goal.y) gameState.won = true;
+		if (player.x < goal.x + goal.w && player.x + player.w > goal.x && player.y < goal.y + goal.h && player.y + player.h > goal.y && !gameState.won) {
+			gameState.won = true;
+			try {
+				const save = JSON.parse(localStorage.getItem('water-pressure-save') || '{}');
+				save.unlocked = Math.max(save.unlocked || 1, Math.min(gameState.levels.length, gameState.levelIndex + 2));
+				localStorage.setItem('water-pressure-save', JSON.stringify(save));
+			} catch { /* Progress saving is optional. */ }
+		}
 	}
 
 	function render() {
