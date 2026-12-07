@@ -40,6 +40,7 @@
 	gameState.particles = [];
 	gameState.muted = false;
 	gameState.paused = false;
+	gameState.debug = false;
 	gameState.audioContext = null;
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
@@ -88,6 +89,7 @@
 			gameState.player.vx = 0; gameState.player.vy = 0; gameState.pressure = gameState.checkpoint.pressure;
 		}
 		if (key === 'p' || key === 'escape') gameState.paused = !gameState.paused;
+		if (key === 'f1') gameState.debug = !gameState.debug;
 		if (key === 'l') loadLevel((gameState.levelIndex + 1) % gameState.levels.length);
 		if ((key === 'f' || key === 'enter') && gameState.levels[gameState.levelIndex].dual && Math.hypot(gameState.player.x - 480, gameState.player.y - 300) < 110) {
 			gameState.activeRoute = 1 - gameState.activeRoute;
@@ -310,6 +312,11 @@
 		context.fillStyle = '#f2c487';
 		context.fillRect(gameState.player.x + 3, gameState.player.y + gameState.player.h - 5, 7, 5);
 		context.fillRect(gameState.player.x + 15, gameState.player.y + gameState.player.h - 5, 7, 5);
+		if (gameState.debug) {
+			context.strokeStyle = '#ff6b64'; context.strokeRect(gameState.player.x, gameState.player.y, gameState.player.w, gameState.player.h);
+			context.fillStyle = '#f3bb6a'; context.font = '11px monospace';
+			context.fillText(`dt ${gameState.dt.toFixed(3)} / P ${gameState.player.x.toFixed(0)},${gameState.player.y.toFixed(0)} / PSI ${gameState.pressure.toFixed(0)}`, 24, 95);
+		}
 		if (gameState.won) {
 			context.fillStyle = 'rgba(3, 14, 20, 0.8)';
 			context.fillRect(0, 72, canvas.width, canvas.height - 72);
