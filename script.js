@@ -33,6 +33,8 @@
 	};
 	gameState.levelIndex = 0;
 	gameState.crates = [];
+	gameState.switches = [];
+	gameState.gates = [];
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
 		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
@@ -44,6 +46,8 @@
 		gameState.solids = level.solids.map(([x, y, w, h]) => ({ x, y, w, h }));
 		gameState.platforms = level.platforms.map((platform) => ({ ...platform, dx: 0, dy: 0 }));
 		gameState.crates = index === 1 ? [{ x: 245, y: 360, w: 28, h: 28, vy: 0 }] : [];
+		gameState.switches = index === 1 ? [{ x: 690, y: 315, w: 38, h: 18, active: false }] : [];
+		gameState.gates = index === 1 ? [{ x: 780, y: 250, w: 16, h: 65, open: false }] : [];
 		gameState.goal = { x: 875, y: 145, w: 48, h: 48 };
 		gameState.player.x = level.spawn[0];
 		gameState.player.y = level.spawn[1];
@@ -110,6 +114,10 @@
 					crate.y = solid.y - crate.h;
 					crate.vy = 0;
 				}
+				for (const button of gameState.switches) {
+					button.active = gameState.crates.some((crate) => crate.x < button.x + button.w && crate.x + crate.w > button.x && crate.y < button.y + button.h && crate.y + crate.h > button.y);
+					for (const gate of gameState.gates) gate.open = button.active;
+				}
 			}
 			if (Math.abs(crate.y + crate.h - 456) < 3) gameState.platforms[0].y += 8;
 		}
@@ -118,7 +126,7 @@
 		for (const crate of gameState.crates) {
 			if (player.x < crate.x + crate.w && player.x + player.w > crate.x && player.y < crate.y + crate.h && player.y + player.h > crate.y) crate.x += player.vx * dt;
 		}
-		for (const solid of [...gameState.solids, ...gameState.platforms]) {
+		for (const solid of [...gameState.solids, ...gameState.platforms, ...gameState.gates.filter((gate) => !gate.open)]) {
 			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
 				player.x = horizontal > 0 ? solid.x - player.w : solid.x + solid.w;
 				player.vx = 0;
@@ -127,7 +135,7 @@
 		player.y += player.vy * dt;
 		player.grounded = false;
 		player.rideId = null;
-		for (const solid of [...gameState.solids, ...gameState.platforms]) {
+		for (const solid of [...gameState.solids, ...gameState.platforms, ...gameState.gates.filter((gate) => !gate.open)]) {
 			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
 				if (player.vy > 0) {
 					player.y = solid.y - player.h;
@@ -186,6 +194,13 @@
 		}
 		context.fillStyle = '#9b704b';
 		for (const crate of gameState.crates) context.fillRect(crate.x, crate.y, crate.w, crate.h);
+		for (const button of gameState.switches) {
+			context.fillStyle = button.active ? '#62dfd2' : '#f3bb6a';
+			context.fillRect(button.x, button.y, button.w, button.h);
+		}
+		for (const gate of gameState.gates) {
+			if (!gate.open) { context.fillStyle = '#647b82'; context.fillRect(gate.x, gate.y, gate.w, gate.h); }
+		}
 		context.strokeStyle = '#62dfd2';
 		context.strokeRect(gameState.goal.x, gameState.goal.y, gameState.goal.w, gameState.goal.h);
 		context.fillStyle = '#d58c50';
