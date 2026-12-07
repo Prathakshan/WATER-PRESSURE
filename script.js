@@ -47,7 +47,7 @@
 		gameState.platforms = level.platforms.map((platform) => ({ ...platform, dx: 0, dy: 0 }));
 		gameState.crates = index === 1 ? [{ x: 245, y: 360, w: 28, h: 28, vy: 0 }] : [];
 		gameState.switches = index === 1 ? [{ x: 690, y: 315, w: 38, h: 18, active: false }] : [];
-		gameState.gates = index === 1 ? [{ x: 780, y: 250, w: 16, h: 65, open: false }] : [];
+		gameState.gates = index === 1 ? [{ x: 780, y: 250, w: 16, h: 65, open: false }] : index === 2 ? [{ x: 760, y: 180, w: 18, h: 70, min: 40, max: 65, open: false }] : [];
 		gameState.goal = { x: 875, y: 145, w: 48, h: 48 };
 		gameState.player.x = level.spawn[0];
 		gameState.player.y = level.spawn[1];
@@ -116,7 +116,10 @@
 				}
 				for (const button of gameState.switches) {
 					button.active = gameState.crates.some((crate) => crate.x < button.x + button.w && crate.x + crate.w > button.x && crate.y < button.y + button.h && crate.y + crate.h > button.y);
-					for (const gate of gameState.gates) gate.open = button.active;
+					for (const gate of gameState.gates) {
+						const pressureOpen = gate.min !== undefined && gameState.pressure >= gate.min && gameState.pressure <= gate.max;
+						gate.open = button.active || pressureOpen;
+					}
 				}
 			}
 			if (Math.abs(crate.y + crate.h - 456) < 3) gameState.platforms[0].y += 8;
