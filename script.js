@@ -27,7 +27,7 @@
 			{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90, dx: 0, dy: 0 },
 			{ type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150, dx: 0, dy: 0 }
 		],
-		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false }
+		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false, rideId: null }
 	};
 
 	window.addEventListener('keydown', (event) => {
@@ -67,6 +67,10 @@
 			platform.dy = platform.y - previousY;
 		}
 		const player = gameState.player;
+		if (player.rideId !== null) {
+			const ride = gameState.platforms[player.rideId];
+			if (ride) { player.x += ride.dx; player.y += ride.dy; }
+		}
 		const horizontal = Number(gameState.keys.has('d') || gameState.keys.has('arrowright')) - Number(gameState.keys.has('a') || gameState.keys.has('arrowleft'));
 		player.vx = horizontal * 220;
 		if (gameState.jumpQueued && player.grounded) {
@@ -85,11 +89,14 @@
 		}
 		player.y += player.vy * dt;
 		player.grounded = false;
+		player.rideId = null;
 		for (const solid of [...gameState.solids, ...gameState.platforms]) {
 			if (player.x < solid.x + solid.w && player.x + player.w > solid.x && player.y < solid.y + solid.h && player.y + player.h > solid.y) {
 				if (player.vy > 0) {
 					player.y = solid.y - player.h;
 					player.grounded = true;
+					const platformIndex = gameState.platforms.indexOf(solid);
+					if (platformIndex !== -1) player.rideId = platformIndex;
 				} else {
 					player.y = solid.y + solid.h;
 				}
