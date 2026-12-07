@@ -109,6 +109,19 @@
 	function render() {
 		context.fillStyle = '#0a202b';
 		context.fillRect(0, 0, canvas.width, canvas.height);
+		const waterTop = canvas.height - 70 - gameState.pressure * 2.8;
+		context.beginPath();
+		context.moveTo(0, waterTop);
+		for (let x = 0; x <= canvas.width; x += 16) {
+			context.lineTo(x, waterTop + Math.sin(gameState.elapsed * 2 + x * 0.025) * 3);
+		}
+		context.lineTo(canvas.width, canvas.height);
+		context.lineTo(0, canvas.height);
+		context.closePath();
+		context.fillStyle = 'rgba(24, 132, 160, 0.24)';
+		context.fill();
+		context.strokeStyle = 'rgba(98, 223, 210, 0.55)';
+		context.stroke();
 		context.fillStyle = '#071923';
 		context.fillRect(0, 0, canvas.width, 72);
 		context.fillStyle = '#62dfd2';
