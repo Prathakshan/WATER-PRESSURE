@@ -31,13 +31,30 @@
 		],
 		player: { x: 60, y: 450, w: 24, h: 40, vx: 0, vy: 0, grounded: false, rideId: null }
 	};
+	gameState.levelIndex = 0;
+	gameState.levels = [
+		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
+		{ name: 'Counterweight', spawn: [64, 450], startPressure: 38, solids: [[0, 510, 960, 30], [195, 390, 125, 18], [655, 335, 130, 18], [810, 250, 150, 18]], platforms: [{ type: 'buoyant', x: 380, y: 445, w: 145, h: 16, baseY: 445, travel: 190, speed: 90 }] },
+		{ name: 'Piston One', spawn: [60, 450], startPressure: 24, solids: [[0, 510, 960, 30], [180, 402, 125, 18], [650, 337, 150, 18], [812, 250, 148, 18]], platforms: [{ type: 'piston', x: 340, y: 430, w: 105, h: 16, baseX: 340, baseY: 430, travelX: 180, threshold: 48, speed: 170 }] }
+	];
+	function loadLevel(index) {
+		const level = gameState.levels[index];
+		gameState.levelIndex = index;
+		gameState.solids = level.solids.map(([x, y, w, h]) => ({ x, y, w, h }));
+		gameState.platforms = level.platforms.map((platform) => ({ ...platform, dx: 0, dy: 0 }));
+		gameState.goal = { x: 875, y: 145, w: 48, h: 48 };
+		gameState.player.x = level.spawn[0];
+		gameState.player.y = level.spawn[1];
+		gameState.pressure = level.startPressure;
+		gameState.won = false;
+	}
+	loadLevel(0);
 
 	window.addEventListener('keydown', (event) => {
 		const key = event.key.toLowerCase();
 		if (['arrowleft', 'arrowright', 'arrowup', ' '].includes(key)) event.preventDefault();
 		if (key === 'r') {
-			gameState.player.x = 60;
-			gameState.player.y = 450;
+			loadLevel(gameState.levelIndex);
 			gameState.player.vx = 0;
 			gameState.player.vy = 0;
 			gameState.pressure = 30;
