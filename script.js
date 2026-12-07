@@ -39,6 +39,7 @@
 	gameState.hazards = [];
 	gameState.particles = [];
 	gameState.muted = false;
+	gameState.paused = false;
 	gameState.audioContext = null;
 	gameState.levels = [
 		{ name: 'Intake', spawn: [60, 450], startPressure: 30, solids: [[0, 510, 960, 30], [190, 410, 170, 16], [560, 340, 160, 16], [790, 250, 170, 16]], platforms: [{ type: 'buoyant', x: 390, y: 440, w: 130, h: 16, baseY: 440, travel: 160, speed: 90 }, { type: 'piston', x: 570, y: 310, w: 100, h: 16, baseX: 570, baseY: 310, travelX: 100, threshold: 55, speed: 150 }] },
@@ -81,6 +82,7 @@
 			gameState.won = false;
 		}
 		if (key === 'm') gameState.muted = !gameState.muted;
+		if (key === 'p' || key === 'escape') gameState.paused = !gameState.paused;
 		if (key === 'l') loadLevel((gameState.levelIndex + 1) % gameState.levels.length);
 		if ((key === 'f' || key === 'enter') && gameState.levels[gameState.levelIndex].dual && Math.hypot(gameState.player.x - 480, gameState.player.y - 300) < 110) {
 			gameState.activeRoute = 1 - gameState.activeRoute;
@@ -103,6 +105,7 @@
 	});
 
 	function update(dt) {
+		if (gameState.paused) return;
 		gameState.dt = dt;
 		gameState.elapsed += dt;
 		const pumping = gameState.keys.has('e');
@@ -308,6 +311,10 @@
 			context.fillStyle = '#9af4df';
 			context.font = 'bold 30px monospace';
 			context.fillText('CHAMBER CLEARED', 325, 260);
+		}
+		if (gameState.paused) {
+			context.fillStyle = 'rgba(3, 14, 20, 0.8)'; context.fillRect(0, 72, canvas.width, canvas.height - 72);
+			context.fillStyle = '#e6f4f4'; context.font = 'bold 28px monospace'; context.fillText('PAUSED / P TO RESUME', 270, 270);
 		}
 		status.textContent = gameState.running ? 'SYSTEM ONLINE' : 'SYSTEM HOLD';
 	}
