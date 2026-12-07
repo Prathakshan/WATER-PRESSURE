@@ -17,6 +17,8 @@
 		jumpQueued: false,
 		pressure: 30,
 		pumpMode: 'HOLD',
+		won: false,
+		goal: { x: 875, y: 145, w: 48, h: 48 },
 		solids: [
 			{ x: 0, y: 510, w: 960, h: 30 },
 			{ x: 190, y: 410, w: 170, h: 16 },
@@ -39,6 +41,7 @@
 			gameState.player.vx = 0;
 			gameState.player.vy = 0;
 			gameState.pressure = 30;
+			gameState.won = false;
 		}
 		if (!gameState.keys.has(key) && [' ', 'w', 'arrowup'].includes(key)) gameState.jumpQueued = true;
 		gameState.keys.add(key);
@@ -104,6 +107,8 @@
 			}
 		}
 		player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+		const goal = gameState.goal;
+		if (player.x < goal.x + goal.w && player.x + player.w > goal.x && player.y < goal.y + goal.h && player.y + player.h > goal.y) gameState.won = true;
 	}
 
 	function render() {
@@ -145,10 +150,19 @@
 			context.fillStyle = platform.type === 'piston' ? '#b3763b' : '#1c6b75';
 			context.fillRect(platform.x, platform.y, platform.w, platform.h);
 		}
+		context.strokeStyle = '#62dfd2';
+		context.strokeRect(gameState.goal.x, gameState.goal.y, gameState.goal.w, gameState.goal.h);
 		context.fillStyle = '#d58c50';
 		context.fillRect(gameState.player.x, gameState.player.y, gameState.player.w, gameState.player.h);
 		context.fillStyle = '#c7e6df';
 		context.fillRect(gameState.player.x + 2, gameState.player.y, gameState.player.w - 4, 17);
+		if (gameState.won) {
+			context.fillStyle = 'rgba(3, 14, 20, 0.8)';
+			context.fillRect(0, 72, canvas.width, canvas.height - 72);
+			context.fillStyle = '#9af4df';
+			context.font = 'bold 30px monospace';
+			context.fillText('CHAMBER CLEARED', 325, 260);
+		}
 		status.textContent = gameState.running ? 'SYSTEM ONLINE' : 'SYSTEM HOLD';
 	}
 
